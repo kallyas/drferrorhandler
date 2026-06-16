@@ -4,8 +4,8 @@ plugins {
     `maven-publish`
 }
 
-group = "com.github.kallyas"
-version = "1.0-SNAPSHOT"
+group = "io.github.kallyas"
+version = "0.1.0"
 
 repositories {
     mavenCentral()

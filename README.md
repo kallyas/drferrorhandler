@@ -49,7 +49,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.kallyas:drferrorhandler:1.0-SNAPSHOT")
+    implementation("io.github.kallyas:drferrorhandler:0.1.0")
 }
 ```
 
