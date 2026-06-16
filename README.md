@@ -3,6 +3,9 @@
 A small Kotlin/JVM library that normalizes Django REST Framework error responses
 into a simple list of field and global errors.
 
+[![CI](https://github.com/kallyas/drferrorhandler/actions/workflows/ci.yml/badge.svg)](https://github.com/kallyas/drferrorhandler/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 DRF can return validation errors in several shapes depending on whether the
 response came from a serializer, nested serializer, list serializer, permission
 check, authentication failure, or generic API exception. That flexibility is
@@ -32,25 +35,22 @@ DRFErrorResponse(
 
 ## Installation
 
-The project is currently configured for a local Maven publication.
-
-Publish it locally:
-
-```bash
-./gradlew publishToMavenLocal
-```
-
-Add it to another Gradle project:
+Add the dependency from Maven Central:
 
 ```kotlin
 repositories {
-    mavenLocal()
     mavenCentral()
 }
 
 dependencies {
     implementation("io.github.kallyas:drferrorhandler:0.1.0")
 }
+```
+
+For local development, publish it to your local Maven repository:
+
+```bash
+./gradlew publishToMavenLocal
 ```
 
 ## Quick Start

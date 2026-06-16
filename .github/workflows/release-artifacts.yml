@@ -28,7 +28,7 @@ jobs:
         run: ./gradlew test
 
       - name: Build jars
-        run: ./gradlew jar sourcesJar javadocJar
+        run: ./gradlew assemble
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
