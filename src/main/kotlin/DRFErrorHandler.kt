@@ -25,6 +25,9 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 object DRFErrorHandler {
 
+    private const val MAX_RECURSION_DEPTH = 100
+    private const val MAX_FALLBACK_MESSAGE_LENGTH = 1_000
+
     private val json = Json { ignoreUnknownKeys = true }
 
     private val errorDetailRegex =
@@ -43,6 +46,10 @@ object DRFErrorHandler {
      */
     fun parse(jsonString: String): DRFErrorResponse {
         val errors = mutableListOf<DRFError>()
+
+        if (looksLikeHtml(jsonString)) {
+            return DRFErrorResponse(listOf(DRFError(field = null, message = summarizeHtmlError(jsonString))))
+        }
 
         runCatching {
             // Pre-process and sanitize the string if it contains ErrorDetail artifacts
@@ -101,7 +108,7 @@ object DRFErrorHandler {
         return if (looksLikeHtml(rawInput)) {
             summarizeHtmlError(rawInput)
         } else {
-            rawInput
+            rawInput.toFallbackLength()
         }
     }
 
@@ -121,10 +128,10 @@ object DRFErrorHandler {
             ?.get(1)
             ?.let(::normalizeHtmlText)
 
-        if (!title.isNullOrBlank()) return title
+        if (!title.isNullOrBlank()) return title.toFallbackLength()
 
         val bodyText = normalizeHtmlText(html.replace(Regex("""<[^>]+>"""), " "))
-        return bodyText.ifBlank { "Received an HTML error response." }
+        return bodyText.ifBlank { "Received an HTML error response." }.toFallbackLength()
     }
 
     private fun normalizeHtmlText(value: String): String =
@@ -138,11 +145,24 @@ object DRFErrorHandler {
             .replace(Regex("""\s+"""), " ")
             .trim()
 
+    private fun String.toFallbackLength(): String =
+        if (length <= MAX_FALLBACK_MESSAGE_LENGTH) {
+            this
+        } else {
+            take(MAX_FALLBACK_MESSAGE_LENGTH).trimEnd() + "..."
+        }
+
     private fun extractErrors(
         element: JsonElement,
         currentPath: String?,
-        errorList: MutableList<DRFError>
+        errorList: MutableList<DRFError>,
+        depth: Int = 0
     ) {
+        if (depth > MAX_RECURSION_DEPTH) {
+            errorList.add(DRFError(field = currentPath, message = "Error response is too deeply nested."))
+            return
+        }
+
         when (element) {
             is JsonObject -> {
                 if (currentPath == null && element.containsKey("detail")) {
@@ -166,7 +186,7 @@ object DRFErrorHandler {
                             errorList.add(DRFError(field = nextPath, message = it.jsonPrimitive.content))
                         }
                     } else {
-                        extractErrors(value, nextPath, errorList)
+                        extractErrors(value, nextPath, errorList, depth + 1)
                     }
                 }
             }
@@ -181,12 +201,12 @@ object DRFErrorHandler {
                         }
                         is JsonObject -> {
                             val arrayPath = if (currentPath != null) "$currentPath[$index]" else "[$index]"
-                            extractErrors(subElement, arrayPath, errorList)
+                            extractErrors(subElement, arrayPath, errorList, depth + 1)
                         }
 
                         else -> {
                             val arrayPath = if (currentPath != null) "$currentPath[$index]" else "[$index]"
-                            extractErrors(subElement, arrayPath, errorList)
+                            extractErrors(subElement, arrayPath, errorList, depth + 1)
                         }
                     }
                 }

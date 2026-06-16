@@ -411,6 +411,36 @@ class DRFErrorHandlerTest {
     }
 
     @Test
+    fun `test long html fallback is capped`() {
+        val html = "<body>${"A".repeat(1_500)}</body>"
+
+        val response = DRFErrorHandler.parse(html)
+
+        assertEquals(1, response.errors.size)
+        assertNull(response.errors[0].field)
+        assertEquals(1_003, response.errors[0].message.length)
+        assertEquals(true, response.errors[0].message.endsWith("..."))
+    }
+
+    @Test
+    fun `test deeply nested payload returns bounded error instead of recursing forever`() {
+        val json = buildString {
+            repeat(105) { index ->
+                append("""{"level$index":""")
+            }
+            append("""["Too deep."]""")
+            repeat(105) {
+                append("}")
+            }
+        }
+
+        val response = DRFErrorHandler.parse(json)
+
+        assertEquals(1, response.errors.size)
+        assertEquals("Error response is too deeply nested.", response.errors[0].message)
+    }
+
+    @Test
     fun `test blank payload returns unknown global fallback`() {
         val response = DRFErrorHandler.parse("   ")
 
