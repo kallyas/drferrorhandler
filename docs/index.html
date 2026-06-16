@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRF Error Handler — Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --sidebar-bg: #f8f9fa;
+            --text-color: #1a1a1a;
+            --text-muted: #666666;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border-color: #e5e7eb;
+            --code-bg: #f1f5f9;
+            --code-text: #0f172a;
+            --pre-bg: #0f172a;
+            --pre-text: #f8fafc;
+            --quote-bg: #eff6ff;
+            --quote-border: #3b82f6;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            line-height: 1.6;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        aside {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-color);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand span {
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: block;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+            background-color: #e0e7ff;
+        }
+
+        /* Main Content Container */
+        main {
+            margin-left: var(--sidebar-width);
+            padding: 3rem 4rem;
+            max-width: 1012px;
+            width: 100%;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2rem;
+        }
+
+        .badges {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.025em; }
+        h2 { font-size: 1.75rem; font-weight: 600; margin-top: 3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; letter-spacing: -0.025em; }
+        h3 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; }
+
+        p, ul, ol {
+            margin-bottom: 1.25rem;
+            color: #374151;
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Typography Callouts */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        pre {
+            background-color: var(--pre-bg);
+            color: var(--pre-text);
+            padding: 1.25rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border: 1px solid #1e293b;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: 0.875rem;
+        }
+
+        blockquote {
+            background-color: var(--quote-bg);
+            border-left: 4px solid var(--quote-border);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        blockquote p {
+            margin-bottom: 0;
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        /* Responsive Layout styles */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            aside { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); padding: 1.5rem; }
+            main { margin-left: 0; padding: 2rem 1.5rem; }
+            .brand { margin-bottom: 1rem; }
+            nav ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+            nav li { margin-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="brand">
+        DRF Error Handler
+        <span>Kotlin/JVM Library</span>
+    </div>
+    <nav>
+        <ul>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#installation">Installation</a></li>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#examples">Examples</a></li>
+            <li><a href="#api-reference">API Reference</a></li>
+            <li><a href="#use-cases">Use Cases</a></li>
+            <li><a href="#limitations">Limitations</a></li>
+            <li><a href="#development">Development</a></li>
+        </ul>
+    </nav>
+</aside>
+
+<main>
+    <header id="introduction">
+        <h1>DRF Error Handler</h1>
+        <p>A lightweight, zero-dependency Kotlin/JVM library that parses and normalizes structural Django REST Framework error responses into a flat, highly predictable control list for UI clients.</p>
+        <div class="badges">
+            <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
+            <img src="https://img.shields.io/badge/Kotlin-2.x-purple.svg" alt="Kotlin Version">
+        </div>
+    </header>
+
+    <section>
+        <p>Django REST Framework (DRF) can return validation errors in wildly distinct schemas depending on whether the response triggered from a validation step, a nested object structure, array lists, permissions checks, or an unexpected server failure. While flexible on the server, this volatility introduces repetitive parse blocks inside mobile and desktop frontend architectures.</p>
+        <p>This library processes those payloads safely, ensuring your presentation layer receives uniform data maps instantly.</p>
+    </section>
+
+    <section id="features">
+        <h2>Features</h2>
+        <ul>
+            <li>Parses standard field-level validation errors cleanly.</li>
+            <li>Flattens deep nested serializer structures into human-readable dot notation path maps like <code>author.email</code>.</li>
+            <li>Resolves complex list serialization failures into crisp indexed tokens like <code>items[1].quantity</code>.</li>
+            <li>Implicitly groups structural exceptions containing <code>non_field_errors</code> or generic <code>detail</code> properties into accessible global contexts.</li>
+            <li>Safely extracts leaked internal Python <code>ErrorDetail("...", code="...")</code> representations if exposed to the JSON output string.</li>
+            <li>Extracts fallback context from Django/DRF debug HTML screens gracefully for 404 or 500 exceptions, skipping layout elements entirely.</li>
+        </ul>
+    </section>
+
+    <section id="installation">
+        <h2>Installation</h2>
+        <p>Import the package into your modern architecture build target directly from Maven Central:</p>
+        <pre><code>repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.kallyas:drferrorhandler:0.1.1")
+}</code></pre>
+        <p>For explicit local iterations, publish the target package into your machine's local Maven context cache:</p>
+        <pre><code>./gradlew publishToMavenLocal</code></pre>
+    </section>
+
+    <section id="quick-start">
+        <h2>Quick Start</h2>
+        <p>Invoke the core package helper directly inside processing routes to map data strings safely:</p>
+        <pre><code>import com.github.kallyas.DRFErrorHandler
+
+val response = DRFErrorHandler.parse(
+    """
+    {
+        "email": ["Enter a valid email address."],
+        "password": ["This field is required."]
+    }
+    """.trimIndent()
+)
+
+response.errors.forEach { error ->
+    println("${error.field}: ${error.message}")
+}</code></pre>
+    </section>
+
+    <section id="examples">
+        <h2>Examples & Structures</h2>
+
+        <h3>Generic Exception Format</h3>
+        <p>DRF exception parameters usually fall back onto a top-level <code>detail</code> value block:</p>
+        <pre><code>val response = DRFErrorHandler.parse(
+    """{"detail": "Authentication credentials were not provided."}"""
+)
+val message = response.globalErrors.firstOrNull()?.message</code></pre>
+
+        <h3>Nested Object Evaluation</h3>
+        <p>Nested complex nodes map straight to flattened path strings:</p>
+        <pre><code>val response = DRFErrorHandler.parse(
+    """
+    {
+        "author": {
+            "email": ["Enter a valid email address."]
+        }
+    }
+    """.trimIndent()
+)
+val emailErrors = response.getErrorsForField("author.email")</code></pre>
+
+        <h3>List Processing Paths</h3>
+        <p>Collection index integrity stays bound directly to deep component paths:</p>
+        <pre><code>val response = DRFErrorHandler.parse(
+    """
+    [
+        {},
+        {"title": ["This field is required."]}
+    ]
+    """.trimIndent()
+)
+val titleErrors = response.getErrorsForField("[1].title")</code></pre>
+
+        <h3>Server Interceptor Preview</h3>
+        <p>When the platform generates an operational system fallback view, extraction parses out core header properties:</p>
+        <pre><code>val response = DRFErrorHandler.parse(htmlErrorBody)
+val message = response.globalErrors.firstOrNull()?.message
+// Emits: "OperationalError at /api/orders/"</code></pre>
+    </section>
+
+    <section id="api-reference">
+        <h2>API Reference</h2>
+
+        <h3><code>DRFErrorHandler.parse(jsonString: String): DRFErrorResponse</code></h3>
+        <p>Main extraction path logic. Returns a safe wrapper container. This execution target will catch parsing structural parsing issues and output clean diagnostic fallbacks rather than bubbling run exceptions up through the app pipeline layer.</p>
+
+        <h3><code>DRFError</code> Model</h3>
+        <pre><code>data class DRFError(
+    val field: String?,
+    val message: String
+)</code></pre>
+        <p>The <code>field</code> configuration parameter maps directly to <code>null</code> whenever global issues or structural details block operations entirely without targeting single components.</p>
+
+        <h3><code>DRFErrorResponse</code> Methods</h3>
+        <pre><code>data class DRFErrorResponse(
+    val errors: List&lt;DRFError&gt;
+) {
+    val hasErrors: Boolean
+    fun getErrorsForField(field: String): List&lt;DRFError&gt;
+    val globalErrors: List&lt;DRFError&gt;
+}</code></pre>
+    </section>
+
+    <section id="use-cases">
+        <h2>Use Cases</h2>
+        <blockquote>
+            <p>Designed for multi-tier platform setups, form validation UI attachments, operational intercept networks, and diagnostic logging layers across lightweight clients.</p>
+        </blockquote>
+    </section>
+
+    <section id="limitations">
+        <h2>Limitations</h2>
+        <ul>
+            <li>The library operates purely as an operational parsing pipeline. All remote network requests and connection handles must be driven independently.</li>
+            <li>Path mappings act as exact structural references (<code>items[0].name</code> will match distinct targets from general <code>items.name</code> patterns).</li>
+        </ul>
+    </section>
+
+    <section id="development">
+        <h2>Development & Validation</h2>
+        <p>To run verification assertions locally across the package setup:</p>
+        <pre><code>./gradlew test</code></pre>
+    </section>
+</main>
+
+<script>
+    // Smooth Scrolling interaction logic
+    document.querySelectorAll('nav a').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            document.querySelector(targetId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+</script>
+</body>
+</html>
