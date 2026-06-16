@@ -1,0 +1,38 @@
+name: Release Artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build release artifacts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify
+        run: ./gradlew test
+
+      - name: Build jars
+        run: ./gradlew jar sourcesJar javadocJar
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: drferrorhandler-jars
+          path: build/libs/*.jar
+          if-no-files-found: error
